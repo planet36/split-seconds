@@ -67,7 +67,7 @@ The md5sums should form two groups, and `make bench` doesn't check this for you.
 
 ## Input and output
 
-- A valid line is a decimal number with an optional exponent, from 0 to 2^53 inclusive.  Whitespace around it is allowed, and a blank line prints an empty line.
+- A valid line is a decimal number with an optional exponent, from 0 to 2^53 inclusive.  ASCII whitespace around it is allowed, and a blank line prints an empty line.
 - Anything else stops the run with an `Error:` message and exit status 1.
 - Precision comes from the total value: 3 decimals below 10, 2 below 100, 1 below 1000, and otherwise 0.
 - Zero units are omitted, unless nothing else would print, which gives `0.000s`.
