@@ -26,11 +26,32 @@ class SplitSeconds
     // Whole seconds stop being exact in a double above this value.
     private static final double max_seconds = 0x1p+53;
 
-    // Double.parseDouble also accepts hex, NaN, Infinity, and a d or f suffix.  All but hex end
-    // in a letter, and hex needs an x.
+    // String.strip also removes Unicode whitespace and \x1c through \x1f, which the other
+    // implementations reject.
+    private static String strip_ascii(String line) {
+        int begin = 0;
+        int end = line.length();
+        while (begin < end && is_ascii_space(line.charAt(begin))) {
+            ++begin;
+        }
+        while (end > begin && is_ascii_space(line.charAt(end - 1))) {
+            --end;
+        }
+        return line.substring(begin, end);
+    }
+
+    private static boolean is_ascii_space(char c) {
+        return c == ' ' || (c >= '\t' && c <= '\r');
+    }
+
+    // Double.parseDouble also accepts hex, NaN, Infinity, a d or f suffix, and control
+    // characters around the number.  None of those starts and ends the way a valid number does,
+    // except hex, which needs an x.
     private static boolean may_parse(String line) {
+        char first = line.charAt(0);
         char last = line.charAt(line.length() - 1);
-        return (last == '.' || (last >= '0' && last <= '9'))
+        return (first == '+' || first == '-' || first == '.' || (first >= '0' && first <= '9'))
+            && (last == '.' || (last >= '0' && last <= '9'))
             && line.indexOf('x') < 0 && line.indexOf('X') < 0;
     }
 
@@ -146,7 +167,7 @@ class SplitSeconds
 
             while ((line = IO.readln()) != null)
             {
-                line = line.strip();
+                line = strip_ascii(line);
 
                 if (line.isEmpty()) {
                     IO.println();

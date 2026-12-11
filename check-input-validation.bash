@@ -44,7 +44,7 @@ declare -r ACCEPTED=(
 
 declare -r REJECTED=(
     abc 5abc '5 6' 5e 5,5 + - . +-5 ++5 --5 1_000 5d 5f
-    $'\xc2\xa05' $'\xff'
+    $'\x1c5' $'5\x1f' $'\xc2\xa05' $'\xff'
     0x10 0x1p+53
     inf +inf -inf Infinity nan NaN
     -5 -1e-10 -1e-320 -inf
