@@ -1,42 +1,42 @@
 /usr/bin/time --format '# %E\n# %M KB' awk -f split-seconds.awk           < ./split-seconds.input.txt > split-seconds-awk.output.txt || rm -f -- split-seconds-awk.output.txt
-# 0:07.97
-# 4484 KB
+# 0:07.98
+# 4284 KB
 /usr/bin/time --format '# %E\n# %M KB' ./split-seconds-c                < ./split-seconds.input.txt > split-seconds-c.output.txt || rm -f -- split-seconds-c.output.txt
-# 0:01.96
-# 2048 KB
+# 0:01.87
+# 2232 KB
 /usr/bin/time --format '# %E\n# %M KB' python3 split-seconds-decimal.py          < ./split-seconds.input.txt > split-seconds-decimal-py.output.txt || rm -f -- split-seconds-decimal-py.output.txt
-# 0:10.95
-# 10900 KB
+# 0:10.05
+# 11372 KB
 /usr/bin/time --format '# %E\n# %M KB' pypy3 split-seconds-decimal.py            < ./split-seconds.input.txt > split-seconds-decimal-pypy.output.txt || rm -f -- split-seconds-decimal-pypy.output.txt
-# 0:16.01
-# 206164 KB
+# 0:14.01
+# 205724 KB
 /usr/bin/time --format '# %E\n# %M KB' ./split-seconds-FMT                < ./split-seconds.input.txt > split-seconds-FMT.output.txt || rm -f -- split-seconds-FMT.output.txt
-# 0:00.87
-# 3916 KB
+# 0:00.77
+# 4120 KB
 /usr/bin/time --format '# %E\n# %M KB' ./split-seconds-FMT_INT                < ./split-seconds.input.txt > split-seconds-FMT_INT.output.txt || rm -f -- split-seconds-FMT_INT.output.txt
-# 0:00.79
-# 4056 KB
+# 0:00.67
+# 4020 KB
 /usr/bin/time --format '# %E\n# %M KB' ./split-seconds-google                < ./split-seconds.input.txt > split-seconds-google.output.txt || rm -f -- split-seconds-google.output.txt
-# 0:00.81
-# 3888 KB
+# 0:00.75
+# 4012 KB
 /usr/bin/time --format '# %E\n# %M KB' java -XX:+UseSerialGC SplitSeconds < ./split-seconds.input.txt > split-seconds-java.output.txt || rm -f -- split-seconds-java.output.txt
-# 0:03.30
-# 74796 KB
+# 0:03.14
+# 73940 KB
 /usr/bin/time --format '# %E\n# %M KB' ./split-seconds-oss                < ./split-seconds.input.txt > split-seconds-oss.output.txt || rm -f -- split-seconds-oss.output.txt
-# 0:01.85
-# 4292 KB
+# 0:01.76
+# 4328 KB
 /usr/bin/time --format '# %E\n# %M KB' perl split-seconds.pl             < ./split-seconds.input.txt > split-seconds-perl.output.txt || rm -f -- split-seconds-perl.output.txt
-# 0:07.20
-# 6728 KB
+# 0:07.00
+# 6844 KB
 /usr/bin/time --format '# %E\n# %M KB' python3 split-seconds.py          < ./split-seconds.input.txt > split-seconds-py.output.txt || rm -f -- split-seconds-py.output.txt
-# 0:07.35
-# 10408 KB
+# 0:06.51
+# 10760 KB
 /usr/bin/time --format '# %E\n# %M KB' pypy3 split-seconds.py            < ./split-seconds.input.txt > split-seconds-pypy.output.txt || rm -f -- split-seconds-pypy.output.txt
-# 0:02.45
-# 91552 KB
+# 0:02.37
+# 91636 KB
 /usr/bin/time --format '# %E\n# %M KB' ./split-seconds-to_s                < ./split-seconds.input.txt > split-seconds-to_s.output.txt || rm -f -- split-seconds-to_s.output.txt
-# 0:00.72
-# 4200 KB
+# 0:00.67
+# 4240 KB
 md5sum split-seconds-awk.output.txt split-seconds-c.output.txt split-seconds-decimal-py.output.txt split-seconds-decimal-pypy.output.txt split-seconds-FMT.output.txt split-seconds-FMT_INT.output.txt split-seconds-google.output.txt split-seconds-java.output.txt split-seconds-oss.output.txt split-seconds-perl.output.txt split-seconds-py.output.txt split-seconds-pypy.output.txt split-seconds-to_s.output.txt | sort -i
 5bf98a52123b1ae8179d145aceedc02b  split-seconds-FMT.output.txt
 5bf98a52123b1ae8179d145aceedc02b  split-seconds-FMT_INT.output.txt
