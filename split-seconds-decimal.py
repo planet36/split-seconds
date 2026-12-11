@@ -2,7 +2,13 @@
 # SPDX-License-Identifier: MPL-2.0
 
 import sys
-from decimal import Decimal as D, InvalidOperation
+from collections.abc import Iterator
+from decimal import MAX_PREC, InvalidOperation, getcontext
+from decimal import Decimal as D
+
+# Decimal rounds arithmetic to 28 digits by default, which can turn a value just above a tie
+# into a tie.  This program only adds and subtracts, so the results stay exact.
+getcontext().prec = MAX_PREC
 
 seconds_per_day = 60 * 60 * 24
 seconds_per_hour = 60 * 60
@@ -18,7 +24,7 @@ def split_seconds(seconds: D) -> str:
     result = []
 
     # The caller rejects negative values, so this only clears the sign of -0.
-    seconds = abs(seconds)
+    seconds = seconds.copy_abs()
 
     seconds_int = int(seconds)
     seconds_frac = seconds - seconds_int
@@ -43,17 +49,14 @@ def split_seconds(seconds: D) -> str:
     if seconds_int >= seconds_per_minute:
         (minutes, seconds_int) = divmod(seconds_int, seconds_per_minute)
 
-    # Round seconds to precision digits after the decimal point.
-    ##### round does round half even.
-    #seconds = round(seconds_int + seconds_frac, precision)
-
     seconds = seconds_int + seconds_frac
 
+    # The f-string rounds to precision digits, with ties going to even.
     seconds_str = f'{seconds:.{precision}f}'
 
     # Rounding can reach 60 seconds, so carry it into the larger units.
     if seconds_str.startswith('60'):
-        seconds = 0
+        seconds = D(0)
         minutes += 1
         if minutes == seconds_per_minute:
             minutes = 0
@@ -64,7 +67,7 @@ def split_seconds(seconds: D) -> str:
 
     # Seconds that round to zero count as zero, so they don't print beside larger units.
     if not seconds_str.strip('0.'):
-        seconds = 0
+        seconds = D(0)
 
     if days != 0:
         result.append(str(days) + 'd')
@@ -76,14 +79,12 @@ def split_seconds(seconds: D) -> str:
         result.append(str(minutes) + 'm')
 
     if seconds != 0 or (print_zero_seconds and not result):
-        #if '.' in seconds_str and seconds_str.endswith('0'):
-        #   seconds_str = seconds_str.rstrip('0').rstrip('.')
         result.append(seconds_str + 's')
 
     return ' '.join(result)
 
 
-def stdin_lines():
+def stdin_lines() -> Iterator[str]:
 
     # This covers reading only because errors in the caller's loop don't pass through here.
     try:
@@ -93,27 +94,38 @@ def stdin_lines():
         sys.exit(1)
 
 
-for line in stdin_lines():
-    line = line.strip()
+# The loop runs in a function because CPython reads local variables faster than globals.
+def main() -> None:
 
-    if not line:  # empty
-        print()
-        continue
+    # An undecodable byte becomes a surrogate, so the ASCII check below rejects it with an error
+    # message instead of a traceback.
+    sys.stdin.reconfigure(errors='surrogateescape')  # type: ignore[union-attr]
 
-    # Decimal also accepts underscores and non-ASCII digits.  The range check below handles
-    # NaN and infinity.
-    try:
-        seconds = D(line)
-    except InvalidOperation:
-        seconds = None
+    seconds: D | None
+    for line in stdin_lines():
+        # The other implementations allow only ASCII whitespace around a number.
+        line = line.strip(' \t\n\v\f\r')
 
-    if seconds is None or '_' in line or not line.isascii():
-        print(f'Error: not a number: {line}', file=sys.stderr)
-        sys.exit(1)
+        if not line:  # empty
+            print()
+            continue
 
-    if not seconds.is_finite() or not 0 <= seconds <= max_seconds:
-        print(f'Error: out of range: {line}', file=sys.stderr)
-        sys.exit(1)
+        # Decimal also accepts underscores, non-ASCII digits, and control characters such as
+        # \x1c around the number.  The range check below handles NaN and infinity.
+        try:
+            seconds = D(line)
+        except InvalidOperation:
+            seconds = None
 
-    #print('# seconds={:.10f}'.format(seconds)) #####
-    print(split_seconds(seconds))
+        if seconds is None or '_' in line or not (line.isascii() and line.isprintable()):
+            print(f'Error: not a number: {line}', file=sys.stderr)
+            sys.exit(1)
+
+        if not seconds.is_finite() or not 0 <= seconds <= max_seconds:
+            print(f'Error: out of range: {line}', file=sys.stderr)
+            sys.exit(1)
+
+        print(split_seconds(seconds))
+
+
+main()
