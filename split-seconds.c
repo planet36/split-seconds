@@ -170,14 +170,16 @@ int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])
 {
     char* line = NULL;
     size_t n = 0;
-    while (getline(&line, &n, stdin) >= 0)
+    ssize_t len;
+    while ((len = getline(&line, &n, stdin)) >= 0)
     {
         char* first = line;
 
         while (isspace((unsigned char)*first))
             ++first;
 
-        char* last = first + strlen(first);
+        // A NUL inside the line would stop strlen, so the length comes from getline.
+        char* last = line + len;
 
         while (last != first && isspace((unsigned char)last[-1]))
             --last;

@@ -42,9 +42,10 @@ declare -r ACCEPTED=(
     $'9007199254740992\t104249991374d 7h 36m 32s'
 )
 
+# Each entry goes through printf's %b, so a NUL can be written as \x00.
 declare -r REJECTED=(
     abc 5abc '5 6' 5e 5,5 + - . +-5 ++5 --5 1_000 5d 5f
-    $'\x1c5' $'5\x1f' $'\xc2\xa05' $'\xff'
+    $'\x1c5' $'5\x1f' '\x005' '5\x00' $'\xc2\xa05' $'\xff'
     0x10 0x1p+53
     inf +inf -inf Infinity nan NaN
     -5 -1e-10 -1e-320 -inf
@@ -75,8 +76,11 @@ do
 
     for INPUT in "${REJECTED[@]}"
     do
+        # An error message can echo a NUL back, and bash warns when it drops one, so tr removes
+        # it first.
         # shellcheck disable=SC2086
-        ACTUAL="$(printf '%s\n' "$INPUT" | $COMMAND 2>&1 > /dev/null)"
+        ACTUAL="$(printf '%b\n' "$INPUT" | $COMMAND 2>&1 > /dev/null | tr -d '\0'
+            exit "${PIPESTATUS[1]}")"
         STATUS=$?
         [[ $STATUS -eq 1 ]] || fail "$COMMAND" "$INPUT" "exit status $STATUS"
         [[ "$ACTUAL" == Error:* && "$ACTUAL" != *$'\n'* ]] ||
