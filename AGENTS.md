@@ -8,7 +8,7 @@ This repo holds the same program written several ways, to compare speed, memory 
 
 ## Prose style
 
-Before writing any prose, including code comments and chat replies, read @COMMENT-STYLE.md and follow its rules.
+Before writing any prose, including code comments, commit messages, and chat replies, read @COMMENT-STYLE.md and follow its rules.
 
 ## Commands
 
